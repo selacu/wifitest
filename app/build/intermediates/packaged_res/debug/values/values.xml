@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="blue">#FF2196F3</color>
+    <color name="gray">#FF9E9E9E</color>
+    <color name="green">#FF4CAF50</color>
+    <color name="light_gray">#FFE0E0E0</color>
+    <color name="orange">#FFFF9800</color>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="red">#FFF44336</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="white">#FFFFFFFF</color>
+    <string name="app_name">WiFi密码查看器</string>
+    <string name="checking">检测中...</string>
+    <string name="dns_hijack">DNS劫持</string>
+    <string name="download_speed">下载速度</string>
+    <string name="encryption">加密状态</string>
+    <string name="nearby_wifi">附近WiFi</string>
+    <string name="no_wifi_found">未找到WiFi热点</string>
+    <string name="permission_denied">权限被拒绝</string>
+    <string name="phishing_wifi">钓鱼WiFi</string>
+    <string name="ping">延迟</string>
+    <string name="qr_code_hint">请截取当前连接的WiFi二维码截图</string>
+    <string name="request_permission">请求权限</string>
+    <string name="safe">安全</string>
+    <string name="safe_browsing">安全上网</string>
+    <string name="scan_qr_code">扫描二维码</string>
+    <string name="scanning">扫描中...</string>
+    <string name="security_check">安全检测</string>
+    <string name="security_status">安全状态</string>
+    <string name="select_from_gallery">从相册选择</string>
+    <string name="signal_strength">信号强度</string>
+    <string name="speed_test">网络测速</string>
+    <string name="start_speed_test">开始测速</string>
+    <string name="unsafe">不安全</string>
+    <string name="upload_speed">上传速度</string>
+    <string name="view_password">查看密码</string>
+    <string name="wifi_name">WiFi名称</string>
+    <string name="wifi_password">WiFi密码</string>
+    <style name="Theme.WiFiPasswordViewer" parent="Theme.MaterialComponents.DayNight.DarkActionBar">
+        <item name="colorPrimary">@color/purple_500</item>
+        <item name="colorPrimaryVariant">@color/purple_700</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="android:statusBarColor">?attr/colorPrimaryVariant</item>
+    </style>
+</resources>

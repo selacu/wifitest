@@ -1,0 +1,46 @@
+[
+    {
+        "merged": "com.example.wifipasswordviewer.app-merged_res-33:/layout_activity_main.xml.flat",
+        "source": "com.example.wifipasswordviewer.app-main-35:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-merged_res-33:/layout_fragment_nearby_wifi.xml.flat",
+        "source": "com.example.wifipasswordviewer.app-main-35:/layout/fragment_nearby_wifi.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-merged_res-33:/xml_data_extraction_rules.xml.flat",
+        "source": "com.example.wifipasswordviewer.app-main-35:/xml/data_extraction_rules.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-merged_res-33:/layout_fragment_security.xml.flat",
+        "source": "com.example.wifipasswordviewer.app-main-35:/layout/fragment_security.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-merged_res-33:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.example.wifipasswordviewer.app-main-35:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-merged_res-33:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.example.wifipasswordviewer.app-main-35:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-merged_res-33:/layout_fragment_speed_test.xml.flat",
+        "source": "com.example.wifipasswordviewer.app-main-35:/layout/fragment_speed_test.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-merged_res-33:/layout_fragment_password.xml.flat",
+        "source": "com.example.wifipasswordviewer.app-main-35:/layout/fragment_password.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-merged_res-33:/xml_backup_rules.xml.flat",
+        "source": "com.example.wifipasswordviewer.app-main-35:/xml/backup_rules.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-merged_res-33:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.example.wifipasswordviewer.app-main-35:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-merged_res-33:/layout_item_wifi.xml.flat",
+        "source": "com.example.wifipasswordviewer.app-main-35:/layout/item_wifi.xml"
+    }
+]

@@ -1,0 +1,26 @@
+[
+    {
+        "merged": "com.example.wifipasswordviewer.app-mergeDebugResources-32:/layout/fragment_nearby_wifi.xml",
+        "source": "com.example.wifipasswordviewer.app-main-35:/layout/fragment_nearby_wifi.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-mergeDebugResources-32:/layout/activity_main.xml",
+        "source": "com.example.wifipasswordviewer.app-main-35:/layout/activity_main.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-mergeDebugResources-32:/layout/fragment_security.xml",
+        "source": "com.example.wifipasswordviewer.app-main-35:/layout/fragment_security.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-mergeDebugResources-32:/layout/fragment_speed_test.xml",
+        "source": "com.example.wifipasswordviewer.app-main-35:/layout/fragment_speed_test.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-mergeDebugResources-32:/layout/item_wifi.xml",
+        "source": "com.example.wifipasswordviewer.app-main-35:/layout/item_wifi.xml"
+    },
+    {
+        "merged": "com.example.wifipasswordviewer.app-mergeDebugResources-32:/layout/fragment_password.xml",
+        "source": "com.example.wifipasswordviewer.app-main-35:/layout/fragment_password.xml"
+    }
+]
