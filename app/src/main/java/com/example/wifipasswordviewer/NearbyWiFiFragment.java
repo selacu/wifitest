@@ -8,9 +8,8 @@ import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.net.wifi.ScanResult;
 import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -37,7 +36,7 @@ public class NearbyWiFiFragment extends Fragment {
     private ProgressBar progressBar;
     private TextView tvStatus;
     private BroadcastReceiver wifiScanReceiver;
-    private Handler handler;
+    private boolean isReceiverRegistered = false;
 
     private static final int PERMISSION_REQUEST_CODE = 1002;
 
@@ -50,18 +49,28 @@ public class NearbyWiFiFragment extends Fragment {
         progressBar = view.findViewById(R.id.progressBar);
         tvStatus = view.findViewById(R.id.tvStatus);
 
-        wifiManager = (WifiManager) requireContext().getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        Context context = getContext();
+        if (context != null) {
+            wifiManager = (WifiManager) context.getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+        }
+        
         wifiList = new ArrayList<>();
         adapter = new WiFiAdapter(wifiList);
-        handler = new Handler(Looper.getMainLooper());
 
-        recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
+        if (context != null) {
+            recyclerView.setLayoutManager(new LinearLayoutManager(context));
+        }
         recyclerView.setAdapter(adapter);
 
         setupWifiScanReceiver();
-        checkPermissionsAndStartScan();
         
         return view;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        checkPermissionsAndStartScan();
     }
 
     private void setupWifiScanReceiver() {
@@ -79,11 +88,18 @@ public class NearbyWiFiFragment extends Fragment {
     }
 
     private void checkPermissionsAndStartScan() {
-        if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED ||
-            ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_WIFI_STATE) != PackageManager.PERMISSION_GRANTED) {
+        Context context = getContext();
+        if (context == null) {
+            return;
+        }
+
+        if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED ||
+            ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_WIFI_STATE) != PackageManager.PERMISSION_GRANTED ||
+            ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             
             requestPermissions(new String[]{
                 Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
                 Manifest.permission.ACCESS_WIFI_STATE
             }, PERMISSION_REQUEST_CODE);
         } else {
@@ -92,46 +108,71 @@ public class NearbyWiFiFragment extends Fragment {
     }
 
     private void startWifiScan() {
-        progressBar.setVisibility(View.VISIBLE);
-        tvStatus.setText(R.string.scanning);
-
-        if (!wifiManager.isWifiEnabled()) {
-            wifiManager.setWifiEnabled(true);
+        Context context = getContext();
+        if (context == null || wifiManager == null) {
+            return;
         }
 
-        IntentFilter intentFilter = new IntentFilter();
-        intentFilter.addAction(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION);
-        requireContext().registerReceiver(wifiScanReceiver, intentFilter);
+        progressBar.setVisibility(View.VISIBLE);
+        tvStatus.setText(R.string.scanning);
+        tvStatus.setVisibility(View.VISIBLE);
 
-        boolean success = wifiManager.startScan();
-        if (!success) {
+        try {
+            if (!wifiManager.isWifiEnabled()) {
+                Toast.makeText(context, "请先开启WiFi", Toast.LENGTH_SHORT).show();
+                progressBar.setVisibility(View.GONE);
+                tvStatus.setText("请先开启WiFi");
+                return;
+            }
+
+            IntentFilter intentFilter = new IntentFilter();
+            intentFilter.addAction(WifiManager.SCAN_RESULTS_AVAILABLE_ACTION);
+            
+            if (!isReceiverRegistered) {
+                context.registerReceiver(wifiScanReceiver, intentFilter);
+                isReceiverRegistered = true;
+            }
+
+            boolean success = wifiManager.startScan();
+            if (!success) {
+                scanFailure();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
             scanFailure();
         }
     }
 
     private void scanSuccess() {
-        if (ActivityCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+        Context context = getContext();
+        if (context == null || wifiManager == null) {
             return;
         }
 
-        List<ScanResult> results = wifiManager.getScanResults();
-        wifiList.clear();
-        
-        if (results != null && !results.isEmpty()) {
-            wifiList.addAll(results);
-            tvStatus.setVisibility(View.GONE);
-        } else {
-            tvStatus.setText(R.string.no_wifi_found);
-            tvStatus.setVisibility(View.VISIBLE);
+        if (ActivityCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            return;
         }
 
-        adapter.notifyDataSetChanged();
-        progressBar.setVisibility(View.GONE);
-
         try {
-            requireContext().unregisterReceiver(wifiScanReceiver);
+            List<ScanResult> results = wifiManager.getScanResults();
+            wifiList.clear();
+            
+            if (results != null && !results.isEmpty()) {
+                wifiList.addAll(results);
+                tvStatus.setVisibility(View.GONE);
+            } else {
+                tvStatus.setText(R.string.no_wifi_found);
+                tvStatus.setVisibility(View.VISIBLE);
+            }
+
+            adapter.notifyDataSetChanged();
         } catch (Exception e) {
             e.printStackTrace();
+            tvStatus.setText("获取WiFi列表失败");
+            tvStatus.setVisibility(View.VISIBLE);
+        } finally {
+            progressBar.setVisibility(View.GONE);
+            unregisterReceiver();
         }
     }
 
@@ -139,11 +180,18 @@ public class NearbyWiFiFragment extends Fragment {
         progressBar.setVisibility(View.GONE);
         tvStatus.setText("扫描失败，请重试");
         tvStatus.setVisibility(View.VISIBLE);
+        unregisterReceiver();
+    }
 
-        try {
-            requireContext().unregisterReceiver(wifiScanReceiver);
-        } catch (Exception e) {
-            e.printStackTrace();
+    private void unregisterReceiver() {
+        Context context = getContext();
+        if (context != null && isReceiverRegistered && wifiScanReceiver != null) {
+            try {
+                context.unregisterReceiver(wifiScanReceiver);
+                isReceiverRegistered = false;
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
     }
 
@@ -161,8 +209,12 @@ public class NearbyWiFiFragment extends Fragment {
             if (allGranted) {
                 startWifiScan();
             } else {
-                Toast.makeText(requireContext(), R.string.permission_denied, Toast.LENGTH_SHORT).show();
+                Context context = getContext();
+                if (context != null) {
+                    Toast.makeText(context, R.string.permission_denied, Toast.LENGTH_SHORT).show();
+                }
                 tvStatus.setText(R.string.permission_denied);
+                tvStatus.setVisibility(View.VISIBLE);
             }
         }
     }
@@ -170,11 +222,7 @@ public class NearbyWiFiFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        try {
-            requireContext().unregisterReceiver(wifiScanReceiver);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        unregisterReceiver();
     }
 
     private class WiFiAdapter extends RecyclerView.Adapter<WiFiAdapter.ViewHolder> {
@@ -194,15 +242,22 @@ public class NearbyWiFiFragment extends Fragment {
 
         @Override
         public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-            ScanResult result = wifiList.get(position);
-            holder.tvSsid.setText(result.SSID != null ? result.SSID : "未知网络");
-            holder.tvSignal.setText(getString(R.string.signal_strength) + ": " + calculateSignalStrength(result.level));
-            holder.tvSecurity.setText(getSecurityType(result));
+            try {
+                ScanResult result = wifiList.get(position);
+                if (result != null) {
+                    String ssid = result.SSID;
+                    holder.tvSsid.setText((ssid != null && !ssid.isEmpty()) ? ssid : "隐藏网络");
+                    holder.tvSignal.setText(getString(R.string.signal_strength) + ": " + calculateSignalStrength(result.level));
+                    holder.tvSecurity.setText(getSecurityType(result));
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }
 
         @Override
         public int getItemCount() {
-            return wifiList.size();
+            return wifiList != null ? wifiList.size() : 0;
         }
 
         private String calculateSignalStrength(int level) {
@@ -220,17 +275,21 @@ public class NearbyWiFiFragment extends Fragment {
         }
 
         private String getSecurityType(ScanResult result) {
+            if (result == null || result.capabilities == null) {
+                return "未知";
+            }
+            
             String capabilities = result.capabilities;
             if (capabilities.contains("WPA3")) {
-                return "WPA3";
+                return "WPA3 (安全)";
             } else if (capabilities.contains("WPA2")) {
-                return "WPA2";
+                return "WPA2 (安全)";
             } else if (capabilities.contains("WPA")) {
-                return "WPA";
+                return "WPA (较安全)";
             } else if (capabilities.contains("WEP")) {
-                return "WEP";
+                return "WEP (不安全)";
             } else {
-                return "开放式（不安全）";
+                return "开放式 (不安全)";
             }
         }
 
